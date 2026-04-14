@@ -1,4 +1,5 @@
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { t } from "@/lib/i18n";
 
 interface ShortcutEntry {
   keys: string[];
@@ -12,33 +13,33 @@ interface ShortcutSection {
 
 const sections: ShortcutSection[] = [
   {
-    title: "Inbox",
+    title: "Caixa de Entrada",
     shortcuts: [
-      { keys: ["j"], label: "Move down" },
-      { keys: ["k"], label: "Move up" },
-      { keys: ["Enter"], label: "Open selected item" },
-      { keys: ["a"], label: "Archive item" },
-      { keys: ["y"], label: "Archive item" },
-      { keys: ["r"], label: "Mark as read" },
-      { keys: ["U"], label: "Mark as unread" },
+      { keys: ["j"], label: "Mover para baixo" },
+      { keys: ["k"], label: "Mover para cima" },
+      { keys: ["Enter"], label: "Abrir item selecionado" },
+      { keys: ["a"], label: "Arquivar item" },
+      { keys: ["y"], label: "Arquivar item" },
+      { keys: ["r"], label: "Marcar como lida" },
+      { keys: ["U"], label: "Marcar como não lida" },
     ],
   },
   {
-    title: "Issue detail",
+    title: "Detalhe da tarefa",
     shortcuts: [
-      { keys: ["y"], label: "Quick-archive back to inbox" },
-      { keys: ["g", "i"], label: "Go to inbox" },
-      { keys: ["g", "c"], label: "Focus comment composer" },
+      { keys: ["y"], label: "Arquivar rapidamente de volta à caixa de entrada" },
+      { keys: ["g", "i"], label: "Ir para caixa de entrada" },
+      { keys: ["g", "c"], label: "Focar no compositor de comentários" },
     ],
   },
   {
     title: "Global",
     shortcuts: [
-      { keys: ["/"], label: "Search current page or quick search" },
-      { keys: ["c"], label: "New issue" },
-      { keys: ["["], label: "Toggle sidebar" },
-      { keys: ["]"], label: "Toggle panel" },
-      { keys: ["?"], label: "Show keyboard shortcuts" },
+      { keys: ["/"], label: "Buscar na página atual ou busca rápida" },
+      { keys: ["c"], label: "Nova tarefa" },
+      { keys: ["["], label: "Alternar barra lateral" },
+      { keys: ["]"], label: "Alternar painel" },
+      { keys: ["?"], label: "Mostrar atalhos de teclado" },
     ],
   },
 ];
@@ -62,7 +63,7 @@ export function KeyboardShortcutsCheatsheet({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md gap-0 p-0 overflow-hidden" showCloseButton={false}>
         <DialogHeader className="px-5 pt-5 pb-3">
-          <DialogTitle className="text-base">Keyboard shortcuts</DialogTitle>
+          <DialogTitle className="text-base">Atalhos de teclado</DialogTitle>
         </DialogHeader>
         <div className="divide-y divide-border border-t border-border">
           {sections.map((section) => (
@@ -80,7 +81,7 @@ export function KeyboardShortcutsCheatsheet({
                     <div className="flex items-center gap-1">
                       {shortcut.keys.map((key, i) => (
                         <span key={key} className="flex items-center gap-1">
-                          {i > 0 && <span className="text-xs text-muted-foreground">then</span>}
+                          {i > 0 && <span className="text-xs text-muted-foreground">depois</span>}
                           <KeyCap>{key}</KeyCap>
                         </span>
                       ))}
@@ -93,7 +94,7 @@ export function KeyboardShortcutsCheatsheet({
         </div>
         <div className="border-t border-border px-5 py-3">
           <p className="text-xs text-muted-foreground">
-            Press <KeyCap>Esc</KeyCap> to close &middot; Shortcuts are disabled in text fields
+            Pressione <KeyCap>Esc</KeyCap> para fechar &middot; Atalhos ficam desabilitados em campos de texto
           </p>
         </div>
       </DialogContent>

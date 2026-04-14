@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, Navigate, useLocation, useNavigate, useParams } from "@/lib/router";
+import { t } from "@/lib/i18n";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { ExecutionWorkspace, Issue, Project, ProjectWorkspace } from "@paperclipai/shared";
 import { ArrowLeft, Copy, ExternalLink, Loader2 } from "lucide-react";
@@ -83,14 +84,14 @@ function parseWorkspaceRuntimeJson(value: string) {
     if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
       return {
         ok: false as const,
-        error: "Workspace runtime JSON must be a JSON object.",
+        error: "O JSON de runtime da workspace deve ser um objeto JSON.",
       };
     }
     return { ok: true as const, value: parsed as Record<string, unknown> };
   } catch (error) {
     return {
       ok: false as const,
-      error: error instanceof Error ? error.message : "Invalid JSON.",
+      error: error instanceof Error ? error.message : "JSON inválido.",
     };
   }
 }
@@ -157,7 +158,7 @@ function validateForm(form: WorkspaceFormState) {
     try {
       new URL(repoUrl);
     } catch {
-      return "Repo URL must be a valid URL.";
+      return "A URL do repositório deve ser uma URL válida.";
     }
   }
 
@@ -213,7 +214,7 @@ function MonoValue({ value, copy }: { value: string; copy?: boolean }) {
     <div className="inline-flex max-w-full items-start gap-2">
       <span className="break-all font-mono text-xs">{value}</span>
       {copy ? (
-        <CopyText text={value} className="shrink-0 text-muted-foreground hover:text-foreground" copiedLabel="Copied">
+        <CopyText text={value} className="shrink-0 text-muted-foreground hover:text-foreground" copiedLabel="Copiado">
           <Copy className="h-3.5 w-3.5" />
         </CopyText>
       ) : null}
@@ -382,9 +383,9 @@ export function ExecutionWorkspaceDetail() {
   useEffect(() => {
     if (!workspace) return;
     const crumbs = [
-      { label: "Projects", href: "/projects" },
+      { label: t("Projects"), href: "/projects" },
       ...(project ? [{ label: project.name, href: `/projects/${projectRef}` }] : []),
-      ...(project ? [{ label: "Workspaces", href: `/projects/${projectRef}/workspaces` }] : []),
+      ...(project ? [{ label: t("Workspaces"), href: `/projects/${projectRef}/workspaces` }] : []),
       { label: workspace.name },
     ];
     setBreadcrumbs(crumbs);
@@ -406,7 +407,7 @@ export function ExecutionWorkspaceDetail() {
       setErrorMessage(null);
     },
     onError: (error) => {
-      setErrorMessage(error instanceof Error ? error.message : "Failed to save execution workspace.");
+      setErrorMessage(error instanceof Error ? error.message : "Falha ao salvar workspace de execução.");
     },
   });
   const workspaceOperationsQuery = useQuery({
@@ -424,23 +425,23 @@ export function ExecutionWorkspaceDetail() {
       setErrorMessage(null);
       setRuntimeActionMessage(
         action === "stop"
-          ? "Runtime services stopped."
+          ? "Serviços de runtime parados."
           : action === "restart"
-            ? "Runtime services restarted."
-            : "Runtime services started.",
+            ? "Serviços de runtime reiniciados."
+            : "Serviços de runtime iniciados.",
       );
     },
     onError: (error) => {
       setRuntimeActionMessage(null);
-      setErrorMessage(error instanceof Error ? error.message : "Failed to control runtime services.");
+      setErrorMessage(error instanceof Error ? error.message : "Falha ao controlar serviços de runtime.");
     },
   });
 
-  if (workspaceQuery.isLoading) return <p className="text-sm text-muted-foreground">Loading workspace…</p>;
+  if (workspaceQuery.isLoading) return <p className="text-sm text-muted-foreground">Carregando workspace…</p>;
   if (workspaceQuery.error) {
     return (
       <p className="text-sm text-destructive">
-        {workspaceQuery.error instanceof Error ? workspaceQuery.error.message : "Failed to load workspace"}
+        {workspaceQuery.error instanceof Error ? workspaceQuery.error.message : "Falha ao carregar workspace"}
       </p>
     );
   }
@@ -475,7 +476,7 @@ export function ExecutionWorkspaceDetail() {
     try {
       patch = buildWorkspacePatch(initialState, form);
     } catch (error) {
-      setErrorMessage(error instanceof Error ? error.message : "Failed to build workspace update.");
+      setErrorMessage(error instanceof Error ? error.message : "Falha ao construir atualização da workspace.");
       return;
     }
 
@@ -490,7 +491,7 @@ export function ExecutionWorkspaceDetail() {
           <Button variant="ghost" size="sm" asChild>
             <Link to={project ? `/projects/${projectRef}/workspaces` : "/projects"}>
               <ArrowLeft className="mr-1 h-4 w-4" />
-              Back to all workspaces
+              Voltar para todas as workspaces
             </Link>
           </Button>
           <StatusPill>{workspace.mode}</StatusPill>
@@ -502,19 +503,19 @@ export function ExecutionWorkspaceDetail() {
 
         <div className="space-y-2">
           <div className="text-xs font-medium uppercase tracking-[0.16em] text-muted-foreground">
-            Execution workspace
+            Workspace de execução
           </div>
           <h1 className="truncate text-xl font-semibold sm:text-2xl">{workspace.name}</h1>
           <p className="max-w-2xl text-sm text-muted-foreground">
-            Configure the concrete runtime workspace that Paperclip reuses for this issue flow.
-            <span className="hidden sm:inline"> These settings stay attached to the execution workspace so future runs can keep local paths, repo refs, provisioning, teardown, and runtime-service behavior in sync with the actual workspace being reused.</span>
+            Configure a workspace de runtime concreta que o Paperclip reutiliza para este fluxo de issues.
+            <span className="hidden sm:inline"> Essas configurações permanecem anexadas à workspace de execução para que futuras execuções mantenham caminhos locais, referências de repositório, provisionamento, encerramento e comportamento de serviços de runtime sincronizados com a workspace real sendo reutilizada.</span>
           </p>
         </div>
 
         <Tabs value={activeTab ?? "configuration"} onValueChange={(value) => handleTabChange(value as ExecutionWorkspaceTab)}>
           <PageTabBar
             items={[
-              { value: "configuration", label: "Configuration" },
+              { value: "configuration", label: "Configuração" },
               { value: "issues", label: "Issues" },
             ]}
             align="start"
@@ -530,11 +531,11 @@ export function ExecutionWorkspaceDetail() {
                 <div className="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-start sm:justify-between">
                   <div className="space-y-1">
                     <div className="text-xs font-medium uppercase tracking-[0.16em] text-muted-foreground">
-                      Configuration
+                      Configuração
                     </div>
-                    <h2 className="text-lg font-semibold">Workspace settings</h2>
+                    <h2 className="text-lg font-semibold">Configurações da workspace</h2>
                     <p className="text-sm text-muted-foreground">
-                      Edit the concrete path, repo, branch, provisioning, teardown, and runtime overrides attached to this execution workspace.
+                      Edite o caminho concreto, repositório, branch, provisionamento, encerramento e substituições de runtime anexadas a esta workspace de execução.
                     </p>
                   </div>
                   <Button
@@ -543,22 +544,22 @@ export function ExecutionWorkspaceDetail() {
                     onClick={() => setCloseDialogOpen(true)}
                     disabled={workspace.status === "archived"}
                   >
-                    {workspace.status === "cleanup_failed" ? "Retry close" : "Close workspace"}
+                    {workspace.status === "cleanup_failed" ? "Tentar fechar novamente" : "Fechar workspace"}
                   </Button>
                 </div>
 
                 <Separator className="my-5" />
 
                 <div className="grid gap-4 md:grid-cols-2">
-                  <Field label="Workspace name">
+                  <Field label="Nome da workspace">
                     <input
                       className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm outline-none"
                       value={form.name}
                       onChange={(event) => setForm((current) => current ? { ...current, name: event.target.value } : current)}
-                      placeholder="Execution workspace name"
+                      placeholder="Nome da workspace de execução"
                     />
                   </Field>
-                  <Field label="Branch name" hint="Useful for isolated worktrees">
+                  <Field label="Nome do branch" hint="Útil para worktrees isoladas">
                     <input
                       className="w-full rounded-lg border border-border bg-background px-3 py-2 font-mono text-sm outline-none"
                       value={form.branchName}
@@ -569,7 +570,7 @@ export function ExecutionWorkspaceDetail() {
                 </div>
 
                 <div className="mt-4 grid gap-4 md:grid-cols-2">
-                  <Field label="Working directory">
+                  <Field label="Diretório de trabalho">
                     <input
                       className="w-full rounded-lg border border-border bg-background px-3 py-2 font-mono text-sm outline-none"
                       value={form.cwd}
@@ -577,7 +578,7 @@ export function ExecutionWorkspaceDetail() {
                       placeholder="/absolute/path/to/workspace"
                     />
                   </Field>
-                  <Field label="Provider path / ref">
+                  <Field label="Caminho / referência do provedor">
                     <input
                       className="w-full rounded-lg border border-border bg-background px-3 py-2 font-mono text-sm outline-none"
                       value={form.providerRef}
@@ -588,7 +589,7 @@ export function ExecutionWorkspaceDetail() {
                 </div>
 
                 <div className="mt-4 grid gap-4 md:grid-cols-2">
-                  <Field label="Repo URL">
+                  <Field label="URL do repositório">
                     <input
                       className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm outline-none"
                       value={form.repoUrl}
@@ -596,7 +597,7 @@ export function ExecutionWorkspaceDetail() {
                       placeholder="https://github.com/org/repo"
                     />
                   </Field>
-                  <Field label="Base ref">
+                  <Field label="Referência base">
                     <input
                       className="w-full rounded-lg border border-border bg-background px-3 py-2 font-mono text-sm outline-none"
                       value={form.baseRef}
@@ -607,7 +608,7 @@ export function ExecutionWorkspaceDetail() {
                 </div>
 
                 <div className="mt-4 grid gap-4 md:grid-cols-2">
-                  <Field label="Provision command" hint="Runs when Paperclip prepares this execution workspace">
+                  <Field label="Comando de provisionamento" hint="Executado quando o Paperclip prepara esta workspace de execução">
                     <textarea
                       className="min-h-20 w-full rounded-lg border border-border bg-background px-3 py-2 font-mono text-sm outline-none sm:min-h-28"
                       value={form.provisionCommand}
@@ -615,7 +616,7 @@ export function ExecutionWorkspaceDetail() {
                       placeholder="bash ./scripts/provision-worktree.sh"
                     />
                   </Field>
-                  <Field label="Teardown command" hint="Runs when the execution workspace is archived or cleaned up">
+                  <Field label="Comando de encerramento" hint="Executado quando a workspace de execução é arquivada ou limpa">
                     <textarea
                       className="min-h-20 w-full rounded-lg border border-border bg-background px-3 py-2 font-mono text-sm outline-none sm:min-h-28"
                       value={form.teardownCommand}
@@ -626,7 +627,7 @@ export function ExecutionWorkspaceDetail() {
                 </div>
 
                 <div className="mt-4 grid gap-4">
-                  <Field label="Cleanup command" hint="Workspace-specific cleanup before teardown">
+                  <Field label="Comando de limpeza" hint="Limpeza específica da workspace antes do encerramento">
                     <textarea
                       className="min-h-16 w-full rounded-lg border border-border bg-background px-3 py-2 font-mono text-sm outline-none sm:min-h-24"
                       value={form.cleanupCommand}
@@ -639,14 +640,14 @@ export function ExecutionWorkspaceDetail() {
                     <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
                       <div>
                         <div className="text-xs font-medium uppercase tracking-[0.16em] text-muted-foreground">
-                          Runtime config source
+                          Fonte de configuração de runtime
                         </div>
                         <p className="mt-1 text-sm text-muted-foreground">
                           {runtimeConfigSource === "execution_workspace"
-                            ? "This execution workspace currently overrides the project workspace runtime config."
+                            ? "Esta workspace de execução atualmente sobrescreve a configuração de runtime da workspace do projeto."
                             : runtimeConfigSource === "project_workspace"
-                              ? "This execution workspace is inheriting the project workspace runtime config."
-                              : "No runtime config is currently defined on this execution workspace or its project workspace."}
+                              ? "Esta workspace de execução está herdando a configuração de runtime da workspace do projeto."
+                              : "Nenhuma configuração de runtime está definida nesta workspace de execução ou em sua workspace do projeto."}
                         </p>
                       </div>
                       <Button
@@ -662,12 +663,12 @@ export function ExecutionWorkspaceDetail() {
                           } : current)
                         }
                       >
-                        Reset to inherit
+                        Resetar para herdar
                       </Button>
                     </div>
                   </div>
 
-                  <Field label="Runtime services JSON" hint="Concrete workspace runtime settings for this execution workspace. Leave this inheriting unless you need a one-off override. If you are missing the right commands, ask your CEO to set them up for you.">
+                  <Field label="JSON de serviços de runtime" hint="Configurações concretas de runtime da workspace para esta workspace de execução. Deixe herdando a menos que precise de uma substituição pontual. Se estiver faltando os comandos corretos, peça ao seu CEO para configurá-los.">
                     <div className="mb-2 flex items-center gap-2 text-xs text-muted-foreground">
                       <input
                         id="inherit-runtime-config"
@@ -684,7 +685,7 @@ export function ExecutionWorkspaceDetail() {
                           });
                         }}
                       />
-                      <label htmlFor="inherit-runtime-config">Inherit project workspace runtime config</label>
+                      <label htmlFor="inherit-runtime-config">Herdar configuração de runtime da workspace do projeto</label>
                     </div>
                     <textarea
                       className="min-h-32 w-full rounded-lg border border-border bg-background px-3 py-2 font-mono text-sm outline-none disabled:cursor-not-allowed disabled:opacity-60 sm:min-h-48"
@@ -699,7 +700,7 @@ export function ExecutionWorkspaceDetail() {
                 <div className="mt-5 flex flex-col items-stretch gap-3 sm:flex-row sm:flex-wrap sm:items-center">
                   <Button className="w-full sm:w-auto" disabled={!isDirty || updateWorkspace.isPending} onClick={saveChanges}>
                     {updateWorkspace.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-                    Save changes
+                    Salvar alterações
                   </Button>
                   <Button
                     variant="outline"
@@ -711,11 +712,11 @@ export function ExecutionWorkspaceDetail() {
                       setRuntimeActionMessage(null);
                     }}
                   >
-                    Reset
+                    Resetar
                   </Button>
                   {errorMessage ? <p className="text-sm text-destructive">{errorMessage}</p> : null}
                   {!errorMessage && runtimeActionMessage ? <p className="text-sm text-muted-foreground">{runtimeActionMessage}</p> : null}
-                  {!errorMessage && !isDirty ? <p className="text-sm text-muted-foreground">No unsaved changes.</p> : null}
+                  {!errorMessage && !isDirty ? <p className="text-sm text-muted-foreground">Nenhuma alteração não salva.</p> : null}
                 </div>
               </div>
             </div>
@@ -723,23 +724,23 @@ export function ExecutionWorkspaceDetail() {
             <div className="min-w-0 space-y-4 sm:space-y-6">
               <div className="rounded-2xl border border-border bg-card p-4 sm:p-5">
                 <div className="space-y-1">
-                  <div className="text-xs font-medium uppercase tracking-[0.16em] text-muted-foreground">Linked objects</div>
-                  <h2 className="text-lg font-semibold">Workspace context</h2>
+                  <div className="text-xs font-medium uppercase tracking-[0.16em] text-muted-foreground">Objetos vinculados</div>
+                  <h2 className="text-lg font-semibold">Contexto da workspace</h2>
                 </div>
                 <Separator className="my-4" />
-                <DetailRow label="Project">
+                <DetailRow label="Projeto">
                   {project ? <Link to={`/projects/${projectRef}`} className="hover:underline">{project.name}</Link> : <MonoValue value={workspace.projectId} />}
                 </DetailRow>
-                <DetailRow label="Project workspace">
+                <DetailRow label="Workspace do projeto">
                   {project && linkedProjectWorkspace ? (
                     <WorkspaceLink project={project} workspace={linkedProjectWorkspace} />
                   ) : workspace.projectWorkspaceId ? (
                     <MonoValue value={workspace.projectWorkspaceId} />
                   ) : (
-                    "None"
+                    "Nenhum"
                   )}
                 </DetailRow>
-                <DetailRow label="Source issue">
+                <DetailRow label="Issue de origem">
                   {sourceIssue ? (
                     <Link to={issueUrl(sourceIssue)} className="hover:underline">
                       {sourceIssue.identifier ?? sourceIssue.id} · {sourceIssue.title}
@@ -747,10 +748,10 @@ export function ExecutionWorkspaceDetail() {
                   ) : workspace.sourceIssueId ? (
                     <MonoValue value={workspace.sourceIssueId} />
                   ) : (
-                    "None"
+                    "Nenhum"
                   )}
                 </DetailRow>
-                <DetailRow label="Derived from">
+                <DetailRow label="Derivado de">
                   {derivedWorkspace ? (
                     <Link to={`/execution-workspaces/${derivedWorkspace.id}/configuration`} className="hover:underline">
                       {derivedWorkspace.name}
@@ -758,69 +759,69 @@ export function ExecutionWorkspaceDetail() {
                   ) : workspace.derivedFromExecutionWorkspaceId ? (
                     <MonoValue value={workspace.derivedFromExecutionWorkspaceId} />
                   ) : (
-                    "None"
+                    "Nenhum"
                   )}
                 </DetailRow>
-                <DetailRow label="Workspace ID">
+                <DetailRow label="ID da Workspace">
                   <MonoValue value={workspace.id} />
                 </DetailRow>
               </div>
 
               <div className="rounded-2xl border border-border bg-card p-4 sm:p-5">
                 <div className="space-y-1">
-                  <div className="text-xs font-medium uppercase tracking-[0.16em] text-muted-foreground">Paths and refs</div>
-                  <h2 className="text-lg font-semibold">Concrete location</h2>
+                  <div className="text-xs font-medium uppercase tracking-[0.16em] text-muted-foreground">Caminhos e referências</div>
+                  <h2 className="text-lg font-semibold">Localização concreta</h2>
                 </div>
                 <Separator className="my-4" />
-                <DetailRow label="Working dir">
-                  {workspace.cwd ? <MonoValue value={workspace.cwd} copy /> : "None"}
+                <DetailRow label="Diretório de trabalho">
+                  {workspace.cwd ? <MonoValue value={workspace.cwd} copy /> : "Nenhum"}
                 </DetailRow>
-                <DetailRow label="Provider ref">
-                  {workspace.providerRef ? <MonoValue value={workspace.providerRef} copy /> : "None"}
+                <DetailRow label="Referência do provedor">
+                  {workspace.providerRef ? <MonoValue value={workspace.providerRef} copy /> : "Nenhum"}
                 </DetailRow>
-                <DetailRow label="Repo URL">
+                <DetailRow label="URL do repositório">
                   {workspace.repoUrl && isSafeExternalUrl(workspace.repoUrl) ? (
                     <div className="inline-flex max-w-full items-start gap-2">
                       <a href={workspace.repoUrl} target="_blank" rel="noreferrer" className="inline-flex min-w-0 items-center gap-1 break-all hover:underline">
                         {workspace.repoUrl}
                         <ExternalLink className="h-3.5 w-3.5 shrink-0" />
                       </a>
-                      <CopyText text={workspace.repoUrl} className="shrink-0 text-muted-foreground hover:text-foreground" copiedLabel="Copied">
+                      <CopyText text={workspace.repoUrl} className="shrink-0 text-muted-foreground hover:text-foreground" copiedLabel="Copiado">
                         <Copy className="h-3.5 w-3.5" />
                       </CopyText>
                     </div>
                   ) : workspace.repoUrl ? (
                     <MonoValue value={workspace.repoUrl} copy />
                   ) : (
-                    "None"
+                    "Nenhum"
                   )}
                 </DetailRow>
-                <DetailRow label="Base ref">
-                  {workspace.baseRef ? <MonoValue value={workspace.baseRef} copy /> : "None"}
+                <DetailRow label="Referência base">
+                  {workspace.baseRef ? <MonoValue value={workspace.baseRef} copy /> : "Nenhum"}
                 </DetailRow>
                 <DetailRow label="Branch">
-                  {workspace.branchName ? <MonoValue value={workspace.branchName} copy /> : "None"}
+                  {workspace.branchName ? <MonoValue value={workspace.branchName} copy /> : "Nenhum"}
                 </DetailRow>
-                <DetailRow label="Opened">{formatDateTime(workspace.openedAt)}</DetailRow>
-                <DetailRow label="Last used">{formatDateTime(workspace.lastUsedAt)}</DetailRow>
-                <DetailRow label="Cleanup">
+                <DetailRow label="Aberto">{formatDateTime(workspace.openedAt)}</DetailRow>
+                <DetailRow label="Último uso">{formatDateTime(workspace.lastUsedAt)}</DetailRow>
+                <DetailRow label="Limpeza">
                   {workspace.cleanupEligibleAt
                     ? `${formatDateTime(workspace.cleanupEligibleAt)}${workspace.cleanupReason ? ` · ${workspace.cleanupReason}` : ""}`
-                    : "Not scheduled"}
+                    : "Não agendado"}
                 </DetailRow>
               </div>
 
               <div className="rounded-2xl border border-border bg-card p-4 sm:p-5">
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                   <div className="space-y-1">
-                    <div className="text-xs font-medium uppercase tracking-[0.16em] text-muted-foreground">Runtime services</div>
-                    <h2 className="text-lg font-semibold">Attached services</h2>
+                    <div className="text-xs font-medium uppercase tracking-[0.16em] text-muted-foreground">Serviços de runtime</div>
+                    <h2 className="text-lg font-semibold">Serviços anexados</h2>
                     <p className="text-sm text-muted-foreground">
-                      Source: {runtimeConfigSource === "execution_workspace"
-                        ? "execution workspace override"
+                      Fonte: {runtimeConfigSource === "execution_workspace"
+                        ? "substituição da workspace de execução"
                         : runtimeConfigSource === "project_workspace"
-                          ? "project workspace default"
-                          : "none"}
+                          ? "padrão da workspace do projeto"
+                          : "nenhum"}
                     </p>
                   </div>
                   <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:flex-wrap">
@@ -832,7 +833,7 @@ export function ExecutionWorkspaceDetail() {
                       onClick={() => controlRuntimeServices.mutate("start")}
                     >
                       {controlRuntimeServices.isPending ? <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" /> : null}
-                      Start
+                      Iniciar
                     </Button>
                     <Button
                       variant="outline"
@@ -841,7 +842,7 @@ export function ExecutionWorkspaceDetail() {
                       disabled={controlRuntimeServices.isPending || !effectiveRuntimeConfig || !workspace.cwd}
                       onClick={() => controlRuntimeServices.mutate("restart")}
                     >
-                      Restart
+                      Reiniciar
                     </Button>
                     <Button
                       variant="outline"
@@ -850,7 +851,7 @@ export function ExecutionWorkspaceDetail() {
                       disabled={controlRuntimeServices.isPending || !hasActiveRuntimeServices(workspace)}
                       onClick={() => controlRuntimeServices.mutate("stop")}
                     >
-                      Stop
+                      Parar
                     </Button>
                   </div>
                 </div>
@@ -870,7 +871,7 @@ export function ExecutionWorkspaceDetail() {
                                   <ExternalLink className="h-3.5 w-3.5" />
                                 </a>
                               ) : null}
-                              {service.port ? <div>Port {service.port}</div> : null}
+                              {service.port ? <div>Porta {service.port}</div> : null}
                               {service.command ? <MonoValue value={service.command} copy /> : null}
                               {service.cwd ? <MonoValue value={service.cwd} copy /> : null}
                             </div>
@@ -883,25 +884,25 @@ export function ExecutionWorkspaceDetail() {
                 ) : (
                   <p className="text-sm text-muted-foreground">
                     {effectiveRuntimeConfig
-                      ? "No runtime services are currently running for this execution workspace."
-                      : "No runtime config is defined for this execution workspace yet."}
+                      ? "Nenhum serviço de runtime está em execução nesta workspace de execução."
+                      : "Nenhuma configuração de runtime está definida para esta workspace de execução ainda."}
                   </p>
                 )}
               </div>
 
               <div className="rounded-2xl border border-border bg-card p-4 sm:p-5">
                 <div className="space-y-1">
-                  <div className="text-xs font-medium uppercase tracking-[0.16em] text-muted-foreground">Recent operations</div>
-                  <h2 className="text-lg font-semibold">Runtime and cleanup logs</h2>
+                  <div className="text-xs font-medium uppercase tracking-[0.16em] text-muted-foreground">Operações recentes</div>
+                  <h2 className="text-lg font-semibold">Logs de runtime e limpeza</h2>
                 </div>
                 <Separator className="my-4" />
                 {workspaceOperationsQuery.isLoading ? (
-                  <p className="text-sm text-muted-foreground">Loading workspace operations…</p>
+                  <p className="text-sm text-muted-foreground">Carregando operações da workspace…</p>
                 ) : workspaceOperationsQuery.error ? (
                   <p className="text-sm text-destructive">
                     {workspaceOperationsQuery.error instanceof Error
                       ? workspaceOperationsQuery.error.message
-                      : "Failed to load workspace operations."}
+                      : "Falha ao carregar operações da workspace."}
                   </p>
                 ) : workspaceOperationsQuery.data && workspaceOperationsQuery.data.length > 0 ? (
                   <div className="space-y-3">
@@ -926,7 +927,7 @@ export function ExecutionWorkspaceDetail() {
                     ))}
                   </div>
                 ) : (
-                  <p className="text-sm text-muted-foreground">No workspace operations have been recorded yet.</p>
+                  <p className="text-sm text-muted-foreground">Nenhuma operação da workspace foi registrada ainda.</p>
                 )}
               </div>
             </div>

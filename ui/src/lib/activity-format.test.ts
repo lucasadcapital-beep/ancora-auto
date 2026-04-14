@@ -16,8 +16,8 @@ describe("activity formatting", () => {
       removedBlockedByIssues: [],
     };
 
-    expect(formatActivityVerb("issue.blockers_updated", details)).toBe("added blocker PAP-22 to");
-    expect(formatIssueActivityAction("issue.blockers_updated", details)).toBe("added blocker PAP-22");
+    expect(formatActivityVerb("issue.blockers_updated", details)).toBe("adicionou bloqueio PAP-22 em");
+    expect(formatIssueActivityAction("issue.blockers_updated", details)).toBe("adicionou bloqueio PAP-22");
   });
 
   it("formats reviewer activity using agent names", () => {
@@ -28,8 +28,8 @@ describe("activity formatting", () => {
       removedParticipants: [],
     };
 
-    expect(formatActivityVerb("issue.reviewers_updated", details, { agentMap })).toBe("added reviewer Reviewer Bot to");
-    expect(formatIssueActivityAction("issue.reviewers_updated", details, { agentMap })).toBe("added reviewer Reviewer Bot");
+    expect(formatActivityVerb("issue.reviewers_updated", details, { agentMap })).toBe("adicionou revisor Reviewer Bot em");
+    expect(formatIssueActivityAction("issue.reviewers_updated", details, { agentMap })).toBe("adicionou revisor Reviewer Bot");
   });
 
   it("formats approver removals using user-aware labels", () => {
@@ -40,8 +40,8 @@ describe("activity formatting", () => {
       ],
     };
 
-    expect(formatActivityVerb("issue.approvers_updated", details)).toBe("removed approver Board from");
-    expect(formatIssueActivityAction("issue.approvers_updated", details)).toBe("removed approver Board");
+    expect(formatActivityVerb("issue.approvers_updated", details)).toBe("removeu aprovador Quadro de");
+    expect(formatIssueActivityAction("issue.approvers_updated", details)).toBe("removeu aprovador Quadro");
   });
 
   it("falls back to updated wording when reviewers are both added and removed", () => {
@@ -54,7 +54,7 @@ describe("activity formatting", () => {
       ],
     };
 
-    expect(formatActivityVerb("issue.reviewers_updated", details, { agentMap })).toBe("updated reviewers on");
-    expect(formatIssueActivityAction("issue.reviewers_updated", details, { agentMap })).toBe("updated reviewers");
+    expect(formatActivityVerb("issue.reviewers_updated", details, { agentMap })).toBe("atualizou revisores em");
+    expect(formatIssueActivityAction("issue.reviewers_updated", details, { agentMap })).toBe("atualizou revisores");
   });
 });

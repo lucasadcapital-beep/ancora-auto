@@ -12,10 +12,14 @@ export interface InlineEntityOption {
 interface InlineEntitySelectorProps {
   value: string;
   options: InlineEntityOption[];
-  placeholder: string;
-  noneLabel: string;
-  searchPlaceholder: string;
-  emptyMessage: string;
+  /** Rótulo quando nada está selecionado. Padrão: "Selecionar...". */
+  placeholder?: string;
+  /** Opção vazia na lista. Padrão: "Nenhum". */
+  noneLabel?: string;
+  /** Placeholder do campo de busca. Padrão: "Buscar...". */
+  searchPlaceholder?: string;
+  /** Mensagem quando a busca não retorna opções. Padrão: "Sem resultados". */
+  emptyMessage?: string;
   onChange: (id: string) => void;
   onConfirm?: () => void;
   className?: string;
@@ -32,10 +36,10 @@ export const InlineEntitySelector = forwardRef<HTMLButtonElement, InlineEntitySe
     {
       value,
       options,
-      placeholder,
-      noneLabel,
-      searchPlaceholder,
-      emptyMessage,
+      placeholder = "Selecionar...",
+      noneLabel = "Nenhum",
+      searchPlaceholder = "Buscar...",
+      emptyMessage = "Sem resultados",
       onChange,
       onConfirm,
       className,

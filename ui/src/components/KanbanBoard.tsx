@@ -32,8 +32,18 @@ const boardStatuses = [
   "cancelled",
 ];
 
+const STATUS_LABELS_PT: Record<string, string> = {
+  backlog: "Backlog",
+  todo: "A fazer",
+  in_progress: "Em andamento",
+  in_review: "Em revisão",
+  blocked: "Bloqueado",
+  done: "Concluído",
+  cancelled: "Cancelado",
+};
+
 function statusLabel(status: string): string {
-  return status.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+  return STATUS_LABELS_PT[status] ?? status.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
 }
 
 interface Agent {

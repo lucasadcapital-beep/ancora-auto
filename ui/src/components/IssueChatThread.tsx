@@ -272,9 +272,9 @@ function fallbackAuthorLabel(message: import("@assistant-ui/react").ThreadMessag
   const custom = message.metadata?.custom as Record<string, unknown> | undefined;
   if (typeof custom?.["authorName"] === "string") return custom["authorName"];
   if (typeof custom?.["runAgentName"] === "string") return custom["runAgentName"];
-  if (message.role === "assistant") return "Agent";
-  if (message.role === "user") return "You";
-  return "System";
+  if (message.role === "assistant") return "Agente";
+  if (message.role === "user") return "Você";
+  return "Sistema";
 }
 
 function fallbackTextParts(message: import("@assistant-ui/react").ThreadMessage) {
@@ -314,9 +314,9 @@ function IssueChatFallbackThread({
         <div className="flex items-start gap-2">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
           <div className="space-y-1">
-            <p className="font-medium">Chat renderer hit an internal state error.</p>
+            <p className="font-medium">O renderizador do chat encontrou um erro interno.</p>
             <p className="text-xs opacity-80">
-              Showing a safe fallback transcript instead of crashing the issues page.
+              Exibindo uma transcrição alternativa segura em vez de travar a página de tarefas.
             </p>
           </div>
         </div>
@@ -349,7 +349,7 @@ function IssueChatFallbackThread({
                   {lines.length > 0 ? lines.map((line, index) => (
                     <MarkdownBody key={`${message.id}:fallback:${index}`}>{line}</MarkdownBody>
                   )) : (
-                    <p className="text-sm text-muted-foreground">No message content.</p>
+                    <p className="text-sm text-muted-foreground">Sem conteúdo de mensagem.</p>
                   )}
                 </div>
               </div>
@@ -436,7 +436,7 @@ function IssueChatTextPart({ text, recessed }: { text: string; recessed?: boolea
 }
 
 function humanizeValue(value: string | null) {
-  if (!value) return "None";
+  if (!value) return "Nenhum";
   return value.replace(/_/g, " ");
 }
 
@@ -449,9 +449,9 @@ function formatTimelineAssigneeLabel(
     return agentMap?.get(assignee.agentId)?.name ?? assignee.agentId.slice(0, 8);
   }
   if (assignee.userId) {
-    return formatAssigneeUserLabel(assignee.userId, currentUserId) ?? "Board";
+    return formatAssigneeUserLabel(assignee.userId, currentUserId) ?? "Painel";
   }
-  return "Unassigned";
+  return "Não atribuído";
 }
 
 function initialsForName(name: string) {
@@ -465,7 +465,7 @@ function initialsForName(name: string) {
 function formatRunStatusLabel(status: string) {
   switch (status) {
     case "timed_out":
-      return "timed out";
+      return "expirado";
     default:
       return status.replace(/_/g, " ");
   }
@@ -501,8 +501,8 @@ function toolCountSummary(toolParts: ToolCallMessagePart[]): string | null {
     else other++;
   }
   const parts: string[] = [];
-  if (commands > 0) parts.push(`ran ${commands} command${commands === 1 ? "" : "s"}`);
-  if (other > 0) parts.push(`called ${other} tool${other === 1 ? "" : "s"}`);
+  if (commands > 0) parts.push(`executou ${commands} comando${commands === 1 ? "" : "s"}`);
+  if (other > 0) parts.push(`chamou ${other} ferramenta${other === 1 ? "" : "s"}`);
   return parts.join(", ");
 }
 
@@ -557,15 +557,15 @@ function IssueChatChainOfThought() {
   let headerVerb: string;
   let headerSuffix: string | null = null;
   if (isActive) {
-    headerVerb = "Working";
-    if (liveElapsed) headerSuffix = `for ${liveElapsed}`;
+    headerVerb = "Trabalhando";
+    if (liveElapsed) headerSuffix = `por ${liveElapsed}`;
   } else if (segmentTiming) {
     const durationMs = segmentTiming.endMs - segmentTiming.startMs;
     const durationText = formatDurationWords(durationMs);
-    headerVerb = "Worked";
-    if (durationText) headerSuffix = `for ${durationText}`;
+    headerVerb = "Trabalhou";
+    if (durationText) headerSuffix = `por ${durationText}`;
   } else {
-    headerVerb = "Worked";
+    headerVerb = "Trabalhou";
   }
 
   const toolSummary = toolCountSummary(toolParts);
@@ -747,8 +747,8 @@ function CopyablePreBlock({ children, className }: { children: string; className
           "absolute right-1.5 top-1.5 inline-flex h-6 w-6 items-center justify-center rounded-md bg-background/80 text-muted-foreground opacity-0 backdrop-blur-sm transition-opacity hover:text-foreground group-hover/pre:opacity-100",
           copied && "opacity-100",
         )}
-        title="Copy"
-        aria-label="Copy"
+        title="Copiar"
+        aria-label="Copiar"
         onClick={() => {
           void navigator.clipboard.writeText(children).then(() => {
             setCopied(true);
@@ -834,7 +834,7 @@ function IssueChatToolPart({
             {nonIntentDetails.length > 0 ? (
               <div>
                 <div className="mb-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground/60">
-                  Input
+                  Entrada
                 </div>
                 <dl className="space-y-1.5">
                   {nonIntentDetails.map((detail) => (
@@ -852,7 +852,7 @@ function IssueChatToolPart({
             ) : rawArgsText ? (
               <div>
                 <div className="mb-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground/60">
-                  Input
+                  Entrada
                 </div>
                 <CopyablePreBlock className="overflow-x-auto rounded-md bg-accent/30 p-2 text-[11px] leading-4 text-foreground/70">{rawArgsText}</CopyablePreBlock>
               </div>
@@ -860,7 +860,7 @@ function IssueChatToolPart({
             {result !== undefined ? (
               <div>
                 <div className="mb-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground/60">
-                  Result
+                  Resultado
                 </div>
                 <CopyablePreBlock className="overflow-x-auto rounded-md bg-accent/30 p-2 text-[11px] leading-4 text-foreground/70">{resultText}</CopyablePreBlock>
               </div>
@@ -898,7 +898,7 @@ function IssueChatUserMessage() {
             {queued ? (
               <div className="mb-1.5 flex items-center gap-2">
                 <span className="inline-flex items-center rounded-full border border-amber-400/60 bg-amber-100/70 px-2 py-0.5 text-[10px] font-medium uppercase tracking-[0.14em] text-amber-800 dark:border-amber-400/40 dark:bg-amber-500/20 dark:text-amber-200">
-                  Queued
+                  Em fila
                 </span>
                 {queueTargetRunId && onInterruptQueued ? (
                   <Button
@@ -908,7 +908,7 @@ function IssueChatUserMessage() {
                     disabled={interruptingQueuedRunId === queueTargetRunId}
                     onClick={() => void onInterruptQueued(queueTargetRunId)}
                   >
-                    {interruptingQueuedRunId === queueTargetRunId ? "Interrupting..." : "Interrupt"}
+                    {interruptingQueuedRunId === queueTargetRunId ? "Interrompendo..." : "Interromper"}
                   </Button>
                 ) : null}
               </div>
@@ -923,7 +923,7 @@ function IssueChatUserMessage() {
           </div>
 
           {pending ? (
-            <div className="mt-1 flex justify-end px-1 text-[11px] text-muted-foreground">Sending...</div>
+            <div className="mt-1 flex justify-end px-1 text-[11px] text-muted-foreground">Enviando...</div>
           ) : (
             <div className="mt-1 flex items-center justify-end gap-1.5 px-1 opacity-0 transition-opacity group-hover:opacity-100">
               <Tooltip>
@@ -942,8 +942,8 @@ function IssueChatUserMessage() {
               <button
                 type="button"
                 className="inline-flex h-6 w-6 items-center justify-center text-muted-foreground transition-colors hover:text-foreground"
-                title="Copy message"
-                aria-label="Copy message"
+                title="Copiar mensagem"
+                aria-label="Copiar mensagem"
                 onClick={() => {
                   const text = message.content
                     .filter((p): p is { type: "text"; text: string } => p.type === "text")
@@ -962,7 +962,7 @@ function IssueChatUserMessage() {
         </div>
 
         <Avatar size="sm" className="mt-1 shrink-0">
-          <AvatarFallback>You</AvatarFallback>
+          <AvatarFallback>Você</AvatarFallback>
         </Avatar>
       </div>
     </MessagePrimitive.Root>
@@ -984,7 +984,7 @@ function IssueChatAssistantMessage() {
     ? custom.authorName
     : typeof custom.runAgentName === "string"
       ? custom.runAgentName
-      : "Agent";
+      : "Agente";
   const authorAgentId = typeof custom.authorAgentId === "string" ? custom.authorAgentId : null;
   const runId = typeof custom.runId === "string" ? custom.runId : null;
   const runAgentId = typeof custom.runAgentId === "string" ? custom.runAgentId : null;
@@ -1065,7 +1065,7 @@ function IssueChatAssistantMessage() {
               {isRunning ? (
                 <span className="inline-flex items-center gap-1 rounded-full border border-cyan-400/40 bg-cyan-500/10 px-2 py-0.5 text-[10px] font-medium uppercase tracking-[0.14em] text-cyan-700 dark:text-cyan-200">
                   <Loader2 className="h-3 w-3 animate-spin" />
-                  Running
+                  Executando
                 </span>
               ) : null}
             </div>
@@ -1110,8 +1110,8 @@ function IssueChatAssistantMessage() {
                 <ActionBarPrimitive.Copy
                   copiedDuration={2000}
                   className="group inline-flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground data-[copied=true]:text-foreground"
-                  title="Copy message"
-                  aria-label="Copy message"
+                  title="Copiar mensagem"
+                  aria-label="Copiar mensagem"
                 >
                   <Copy className="h-3.5 w-3.5 group-data-[copied=true]:hidden" />
                   <Check className="hidden h-3.5 w-3.5 group-data-[copied=true]:block" />
@@ -1143,8 +1143,8 @@ function IssueChatAssistantMessage() {
                       variant="ghost"
                       size="icon-xs"
                       className="text-muted-foreground hover:text-foreground"
-                      title="More actions"
-                      aria-label="More actions"
+                      title="Mais ações"
+                      aria-label="Mais ações"
                     >
                       <MoreHorizontal className="h-3.5 w-3.5" />
                     </Button>
@@ -1160,13 +1160,13 @@ function IssueChatAssistantMessage() {
                       }}
                     >
                       <Copy className="mr-2 h-3.5 w-3.5" />
-                      Copy message
+                      Copiar mensagem
                     </DropdownMenuItem>
                     {runHref ? (
                       <DropdownMenuItem asChild>
                         <Link to={runHref} target="_blank" rel="noreferrer noopener">
                           <Search className="mr-2 h-3.5 w-3.5" />
-                          View run
+                          Ver execução
                         </Link>
                       </DropdownMenuItem>
                     ) : null}
@@ -1271,8 +1271,8 @@ function IssueChatFeedbackButtons({
             ? "text-green-600 dark:text-green-400"
             : "text-muted-foreground hover:bg-accent hover:text-foreground",
         )}
-        title="Helpful"
-        aria-label="Helpful"
+        title="Útil"
+        aria-label="Útil"
         onClick={handleThumbsUp}
       >
         <ThumbsUp className="h-3.5 w-3.5" />
@@ -1288,19 +1288,19 @@ function IssueChatFeedbackButtons({
                 ? "text-amber-600 dark:text-amber-400"
                 : "text-muted-foreground hover:bg-accent hover:text-foreground",
             )}
-            title="Needs work"
-            aria-label="Needs work"
+            title="Precisa melhorar"
+            aria-label="Precisa melhorar"
             onClick={handleThumbsDown}
           >
             <ThumbsDown className="h-3.5 w-3.5" />
           </button>
         </PopoverTrigger>
         <PopoverContent side="top" align="start" className="w-80 p-3">
-          <div className="mb-2 text-sm font-medium">What could have been better?</div>
+          <div className="mb-2 text-sm font-medium">O que poderia ter sido melhor?</div>
           <Textarea
             value={downvoteReason}
             onChange={(event) => setDownvoteReason(event.target.value)}
-            placeholder="Add a short note"
+            placeholder="Adicione uma nota breve"
             className="min-h-20 resize-y bg-background text-sm"
             disabled={isSaving}
           />
@@ -1315,7 +1315,7 @@ function IssueChatFeedbackButtons({
                 setDownvoteReason("");
               }}
             >
-              Dismiss
+              Descartar
             </Button>
             <Button
               type="button"
@@ -1323,7 +1323,7 @@ function IssueChatFeedbackButtons({
               disabled={isSaving || !downvoteReason.trim()}
               onClick={handleSubmitReason}
             >
-              {isSaving ? "Saving..." : "Save note"}
+              {isSaving ? "Salvando..." : "Salvar nota"}
             </Button>
           </div>
         </PopoverContent>
@@ -1340,21 +1340,21 @@ function IssueChatFeedbackButtons({
       >
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Save your feedback sharing preference</DialogTitle>
+            <DialogTitle>Salvar sua preferência de compartilhamento de feedback</DialogTitle>
             <DialogDescription>
-              Choose whether voted AI outputs can be shared with Paperclip Labs. This
-              answer becomes the default for future thumbs up and thumbs down votes.
+              Escolha se as saídas de IA votadas podem ser compartilhadas com a Paperclip Labs.
+              Esta resposta se torna o padrão para futuros votos positivos e negativos.
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-3 text-sm text-muted-foreground">
-            <p>This vote is always saved locally.</p>
+            <p>Este voto é sempre salvo localmente.</p>
             <p>
-              Choose <span className="font-medium text-foreground">Always allow</span> to share
-              this vote and future voted AI outputs. Choose{" "}
-              <span className="font-medium text-foreground">Don't allow</span> to keep this vote
-              and future votes local.
+              Escolha <span className="font-medium text-foreground">Sempre permitir</span> para compartilhar
+              este voto e futuras saídas de IA votadas. Escolha{" "}
+              <span className="font-medium text-foreground">Não permitir</span> para manter este voto
+              e futuros votos apenas localmente.
             </p>
-            <p>You can change this later in Instance Settings &gt; General.</p>
+            <p>Você pode alterar isso depois em Configurações da Instância &gt; Geral.</p>
             {termsUrl ? (
               <a
                 href={termsUrl}
@@ -1362,7 +1362,7 @@ function IssueChatFeedbackButtons({
                 rel="noreferrer"
                 className="inline-flex text-sm text-foreground underline underline-offset-4"
               >
-                Read our terms of service
+                Leia nossos termos de serviço
               </a>
             ) : null}
           </div>
@@ -1379,7 +1379,7 @@ function IssueChatFeedbackButtons({
                 ).then(() => setPendingSharingDialog(null));
               }}
             >
-              {isSaving ? "Saving..." : "Don't allow"}
+              {isSaving ? "Salvando..." : "Não permitir"}
             </Button>
             <Button
               type="button"
@@ -1392,7 +1392,7 @@ function IssueChatFeedbackButtons({
                 }).then(() => setPendingSharingDialog(null));
               }}
             >
-              {isSaving ? "Saving..." : "Always allow"}
+              {isSaving ? "Salvando..." : "Sempre permitir"}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -1432,7 +1432,7 @@ function IssueChatSystemMessage() {
       <div className="min-w-0 space-y-1">
         <div className={cn("flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5 text-xs", isCurrentUser && "justify-end")}>
           <span className="font-medium text-foreground">{actorName}</span>
-          <span className="text-muted-foreground">updated this task</span>
+          <span className="text-muted-foreground">atualizou esta tarefa</span>
           <a
             href={anchorId ? `#${anchorId}` : undefined}
             className="text-xs text-muted-foreground transition-colors hover:text-foreground hover:underline"
@@ -1455,7 +1455,7 @@ function IssueChatSystemMessage() {
         {assigneeChange ? (
           <div className={cn("flex flex-wrap items-center gap-1.5 text-xs", isCurrentUser && "justify-end")}>
             <span className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
-              Assignee
+              Responsável
             </span>
             <span className="text-muted-foreground">
               {formatTimelineAssigneeLabel(assigneeChange.from, agentMap, currentUserId)}
@@ -1516,7 +1516,7 @@ function IssueChatSystemMessage() {
               <Link to={`/agents/${runAgentId}`} className="font-medium text-foreground transition-colors hover:underline">
                 {displayedRunAgentName}
               </Link>
-              <span className="text-muted-foreground">run</span>
+              <span className="text-muted-foreground">execução</span>
               <Link
                 to={`/agents/${runAgentId}/runs/${runId}`}
                 className="inline-flex items-center rounded-md border border-border bg-accent/40 px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground transition-colors hover:bg-accent/60 hover:text-foreground"
@@ -1677,7 +1677,7 @@ const IssueChatComposer = forwardRef<IssueChatComposerHandle, IssueChatComposerP
         ref={editorRef}
         value={body}
         onChange={setBody}
-        placeholder="Reply"
+        placeholder="Responder"
         mentions={mentions}
         onSubmit={handleSubmit}
         imageUploadHandler={onImageUpload}
@@ -1700,7 +1700,7 @@ const IssueChatComposer = forwardRef<IssueChatComposerHandle, IssueChatComposerP
               size="icon-sm"
               onClick={() => attachInputRef.current?.click()}
               disabled={attaching}
-              title="Attach image"
+              title="Anexar imagem"
             >
               <Paperclip className="h-4 w-4" />
             </Button>
@@ -1714,21 +1714,21 @@ const IssueChatComposer = forwardRef<IssueChatComposerHandle, IssueChatComposerP
             onChange={(event) => setReopen(event.target.checked)}
             className="rounded border-border"
           />
-          Re-open
+          Reabrir
         </label>
 
         {enableReassign && reassignOptions.length > 0 ? (
           <InlineEntitySelector
             value={reassignTarget}
             options={reassignOptions}
-            placeholder="Assignee"
-            noneLabel="No assignee"
-            searchPlaceholder="Search assignees..."
-            emptyMessage="No assignees found."
+            placeholder="Responsável"
+            noneLabel="Sem responsável"
+            searchPlaceholder="Buscar responsáveis..."
+            emptyMessage="Nenhum responsável encontrado."
             onChange={setReassignTarget}
             className="h-8 text-xs"
             renderTriggerValue={(option) => {
-              if (!option) return <span className="text-muted-foreground">Assignee</span>;
+              if (!option) return <span className="text-muted-foreground">Responsável</span>;
               const agentId = option.id.startsWith("agent:") ? option.id.slice("agent:".length) : null;
               const agent = agentId ? agentMap?.get(agentId) : null;
               return (
@@ -1757,7 +1757,7 @@ const IssueChatComposer = forwardRef<IssueChatComposerHandle, IssueChatComposerP
         ) : null}
 
         <Button size="sm" disabled={!canSubmit} onClick={() => void handleSubmit()}>
-          {submitting ? "Posting..." : "Send"}
+          {submitting ? "Enviando..." : "Enviar"}
         </Button>
       </div>
     </div>
@@ -1942,8 +1942,8 @@ export function IssueChatThread({
   const resolvedShowJumpToLatest = showJumpToLatest ?? variant === "full";
   const resolvedEmptyMessage = emptyMessage
     ?? (variant === "embedded"
-      ? "No run output yet."
-      : "This issue conversation is empty. Start with a message below.");
+      ? "Nenhuma saída de execução ainda."
+      : "Esta conversa da tarefa está vazia. Comece com uma mensagem abaixo.");
   const errorBoundaryResetKey = useMemo(
     () => messages.map((message) => `${message.id}:${message.role}:${message.content.length}:${message.status?.type ?? "none"}`).join("|"),
     [messages],
@@ -1960,7 +1960,7 @@ export function IssueChatThread({
               onClick={handleJumpToLatest}
               className="text-xs text-muted-foreground transition-colors hover:text-foreground"
             >
-              Jump to latest
+              Ir para o mais recente
             </button>
           </div>
         ) : null}

@@ -99,6 +99,7 @@ import {
   type IssueAttachment,
   type IssueComment,
 } from "@paperclipai/shared";
+import { t } from "@/lib/i18n";
 
 type CommentReassignment = IssueCommentReassignment;
 type IssueDetailComment = (IssueComment | OptimisticIssueComment) & {
@@ -306,7 +307,7 @@ function IssueDetailLoadingState({
               {headerSeed.originKind === "routine_execution" && headerSeed.originId ? (
                 <span className="inline-flex items-center gap-1 rounded-full border border-violet-500/30 bg-violet-500/10 px-2 py-0.5 text-[10px] font-medium text-violet-600 dark:text-violet-400 shrink-0">
                   <Repeat className="h-3 w-3" />
-                  Routine
+                  Rotina
                 </span>
               ) : null}
               {headerSeed.projectId ? (
@@ -319,7 +320,7 @@ function IssueDetailLoadingState({
               ) : (
                 <span className="inline-flex items-center gap-1 text-xs text-muted-foreground opacity-50 px-1 -mx-1 py-0.5">
                   <Hexagon className="h-3 w-3 shrink-0" />
-                  No project
+                  Sem projeto
                 </span>
               )}
             </>
@@ -512,7 +513,7 @@ export function IssueDetail() {
     [activeRun, liveRuns],
   );
   const sourceBreadcrumb = useMemo(
-    () => readIssueDetailBreadcrumb(issueId, location.state, location.search) ?? { label: "Issues", href: "/issues" },
+    () => readIssueDetailBreadcrumb(issueId, location.state, location.search) ?? { label: t("Issues"), href: "/issues" },
     [issueId, location.state, location.search],
   );
 
@@ -911,8 +912,8 @@ export function IssueDetail() {
         queryClient.setQueryData(queryKeys.issues.list(context.selectedCompanyId), context.previousList);
       }
       pushToast({
-        title: "Issue update failed",
-        body: err instanceof Error ? err.message : "Unable to save issue changes",
+        title: "Falha ao atualizar tarefa",
+        body: err instanceof Error ? err.message : "Não foi possível salvar as alterações da tarefa",
         tone: "error",
       });
     },
@@ -946,14 +947,14 @@ export function IssueDetail() {
         queryClient.invalidateQueries({ queryKey: queryKeys.approvals.list(resolvedCompanyId) });
       }
       pushToast({
-        title: variables.action === "approve" ? "Approval approved" : "Approval rejected",
+        title: variables.action === "approve" ? "Aprovação aprovada" : "Aprovação rejeitada",
         tone: "success",
       });
     },
     onError: (err, variables) => {
       pushToast({
-        title: variables.action === "approve" ? "Approval failed" : "Rejection failed",
-        body: err instanceof Error ? err.message : "Unable to update approval",
+        title: variables.action === "approve" ? "Falha na aprovação" : "Falha na rejeição",
+        body: err instanceof Error ? err.message : "Não foi possível atualizar a aprovação",
         tone: "error",
       });
     },
@@ -1028,8 +1029,8 @@ export function IssueDetail() {
         queryClient.setQueryData(queryKeys.issues.detail(issueId!), context.previousIssue);
       }
       pushToast({
-        title: "Comment failed",
-        body: err instanceof Error ? err.message : "Unable to post comment",
+        title: "Falha no comentário",
+        body: err instanceof Error ? err.message : "Não foi possível publicar o comentário",
         tone: "error",
       });
     },
@@ -1127,8 +1128,8 @@ export function IssueDetail() {
         queryClient.setQueryData(queryKeys.issues.detail(issueId!), context.previousIssue);
       }
       pushToast({
-        title: "Comment failed",
-        body: err instanceof Error ? err.message : "Unable to post comment",
+        title: "Falha no comentário",
+        body: err instanceof Error ? err.message : "Não foi possível publicar o comentário",
         tone: "error",
       });
     },
@@ -1185,8 +1186,8 @@ export function IssueDetail() {
       invalidateIssueDetail();
       invalidateIssueRunState();
       pushToast({
-        title: "Interrupt requested",
-        body: "The active run is stopping so queued comments can continue next.",
+        title: "Interrupção solicitada",
+        body: "A execução ativa está parando para que os comentários em fila possam continuar.",
         tone: "success",
       });
     },
@@ -1195,8 +1196,8 @@ export function IssueDetail() {
       queryClient.setQueryData(queryKeys.issues.liveRuns(issueId!), context?.previousLiveRuns);
       queryClient.setQueryData(queryKeys.issues.activeRun(issueId!), context?.previousActiveRun);
       pushToast({
-        title: "Interrupt failed",
-        body: err instanceof Error ? err.message : "Unable to interrupt the active run",
+        title: "Falha na interrupção",
+        body: err instanceof Error ? err.message : "Não foi possível interromper a execução ativa",
         tone: "error",
       });
     },
@@ -1247,11 +1248,11 @@ export function IssueDetail() {
         title:
           variables.sharingPreferenceAtSubmit === "prompt"
             ? variables.allowSharing
-              ? "Feedback saved. Future votes will share"
-              : "Feedback saved. Future votes will stay local"
+              ? "Feedback salvo. Votos futuros serão compartilhados"
+              : "Feedback salvo. Votos futuros permanecerão locais"
             : variables.allowSharing
-              ? "Feedback saved and sharing enabled"
-              : "Feedback saved",
+              ? "Feedback salvo e compartilhamento habilitado"
+              : "Feedback salvo",
         tone: "success",
       });
     },
@@ -1260,8 +1261,8 @@ export function IssueDetail() {
         queryClient.setQueryData(queryKeys.issues.feedbackVotes(issueId!), context.previousVotes);
       }
       pushToast({
-        title: "Failed to save feedback",
-        body: err instanceof Error ? err.message : "Unknown error",
+        title: "Falha ao salvar feedback",
+        body: err instanceof Error ? err.message : "Erro desconhecido",
         tone: "error",
       });
     },
@@ -1324,19 +1325,19 @@ export function IssueDetail() {
     onSuccess: () => {
       invalidateIssueCollections();
       navigate(sourceBreadcrumb.href.startsWith("/inbox") ? sourceBreadcrumb.href : "/inbox", { replace: true });
-      pushToast({ title: "Issue archived from inbox", tone: "success" });
+      pushToast({ title: "Tarefa arquivada da caixa de entrada", tone: "success" });
     },
     onError: (err) => {
       pushToast({
-        title: "Archive failed",
-        body: err instanceof Error ? err.message : "Unable to archive this issue from the inbox",
+        title: "Falha ao arquivar",
+        body: err instanceof Error ? err.message : "Não foi possível arquivar esta tarefa da caixa de entrada",
         tone: "error",
       });
     },
   });
 
   useEffect(() => {
-    const titleLabel = issue?.title ?? issueId ?? "Issue";
+    const titleLabel = issue?.title ?? issueId ?? "Tarefa";
     setBreadcrumbs([
       sourceBreadcrumb,
       { label: hasLiveRuns ? `🔵 ${titleLabel}` : titleLabel },
@@ -1551,7 +1552,7 @@ export function IssueDetail() {
     const md = `# ${issue.identifier}: ${title}\n\n${body}`.trimEnd();
     await navigator.clipboard.writeText(md);
     setCopied(true);
-    pushToast({ title: "Copied to clipboard", tone: "success" });
+    pushToast({ title: "Copiado para a área de transferência", tone: "success" });
     setTimeout(() => setCopied(false), 2000);
   };
 
@@ -1630,10 +1631,10 @@ export function IssueDetail() {
         )}
       >
         <Paperclip className="h-3.5 w-3.5 mr-1.5" />
-        {uploadAttachment.isPending || importMarkdownDocument.isPending ? "Uploading..." : (
+        {uploadAttachment.isPending || importMarkdownDocument.isPending ? "Enviando..." : (
           <>
-            <span className="hidden sm:inline">Upload attachment</span>
-            <span className="sm:hidden">Upload</span>
+            <span className="hidden sm:inline">Enviar anexo</span>
+            <span className="sm:hidden">Enviar</span>
           </>
         )}
       </Button>
@@ -1672,7 +1673,7 @@ export function IssueDetail() {
       {issue.hiddenAt && (
         <div className="flex items-center gap-2 rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">
           <EyeOff className="h-4 w-4 shrink-0" />
-          This issue is hidden
+          Esta tarefa está oculta
         </div>
       )}
 
@@ -1694,7 +1695,7 @@ export function IssueDetail() {
                 <span className="animate-pulse absolute inline-flex h-full w-full rounded-full bg-cyan-400 opacity-75" />
                 <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-cyan-400" />
               </span>
-              Live
+              Ao Vivo
             </span>
           )}
 
@@ -1704,7 +1705,7 @@ export function IssueDetail() {
               className="inline-flex items-center gap-1 rounded-full bg-violet-500/10 border border-violet-500/30 px-2 py-0.5 text-[10px] font-medium text-violet-600 dark:text-violet-400 shrink-0 hover:bg-violet-500/20 transition-colors"
             >
               <Repeat className="h-3 w-3" />
-              Routine
+              Rotina
             </Link>
           )}
 
@@ -1719,7 +1720,7 @@ export function IssueDetail() {
           ) : (
             <span className="inline-flex items-center gap-1 text-xs text-muted-foreground opacity-50 px-1 -mx-1 py-0.5">
               <Hexagon className="h-3 w-3 shrink-0" />
-              No project
+              Sem projeto
             </span>
           )}
 
@@ -1749,7 +1750,7 @@ export function IssueDetail() {
               variant="ghost"
               size="icon-xs"
               onClick={copyIssueToClipboard}
-              title="Copy issue as markdown"
+              title="Copiar tarefa como markdown"
             >
               {copied ? <Check className="h-4 w-4 text-green-500" /> : <Copy className="h-4 w-4" />}
             </Button>
@@ -1757,7 +1758,7 @@ export function IssueDetail() {
               variant="ghost"
               size="icon-xs"
               onClick={() => setMobilePropsOpen(true)}
-              title="Properties"
+              title="Propriedades"
             >
               <SlidersHorizontal className="h-4 w-4" />
             </Button>
@@ -1768,7 +1769,7 @@ export function IssueDetail() {
               variant="ghost"
               size="icon-xs"
               onClick={copyIssueToClipboard}
-              title="Copy issue as markdown"
+              title="Copiar tarefa como markdown"
             >
               {copied ? <Check className="h-4 w-4 text-green-500" /> : <Copy className="h-4 w-4" />}
             </Button>
@@ -1780,7 +1781,7 @@ export function IssueDetail() {
                 panelVisible ? "opacity-0 pointer-events-none w-0 overflow-hidden" : "opacity-100",
               )}
               onClick={() => setPanelVisible(true)}
-              title="Show properties"
+              title="Mostrar propriedades"
             >
               <SlidersHorizontal className="h-4 w-4" />
             </Button>
@@ -1803,7 +1804,7 @@ export function IssueDetail() {
                 }}
               >
                 <EyeOff className="h-3 w-3" />
-                Hide this Issue
+                Ocultar esta Tarefa
               </button>
             </PopoverContent>
             </Popover>
@@ -1822,7 +1823,7 @@ export function IssueDetail() {
           onSave={(description) => updateIssue.mutateAsync({ description })}
           as="p"
           className="text-[15px] leading-7 text-foreground"
-          placeholder="Add a description..."
+          placeholder="Adicionar uma descrição..."
           multiline
           mentions={mentionOptions}
           imageUploadHandler={async (file) => {
@@ -1879,11 +1880,11 @@ export function IssueDetail() {
       {(childIssuesLoading || childIssues.length > 0) && (
         <div className="space-y-3">
           <div className="flex items-center justify-between gap-2">
-            <h3 className="text-sm font-medium text-muted-foreground">Sub-issues</h3>
+            <h3 className="text-sm font-medium text-muted-foreground">Sub-tarefas</h3>
             <Button variant="outline" size="sm" onClick={openNewSubIssue} className="shadow-none">
               <ListTree className="h-3.5 w-3.5 mr-1.5" />
-              <span className="hidden sm:inline">Add sub-issue</span>
-              <span className="sm:hidden">Sub-issue</span>
+              <span className="hidden sm:inline">Adicionar sub-tarefa</span>
+              <span className="sm:hidden">Sub-tarefa</span>
             </Button>
           </div>
           {childIssuesLoading ? (
@@ -1982,7 +1983,7 @@ export function IssueDetail() {
         onDrop={(evt) => void handleAttachmentDrop(evt)}
       >
         <div className="flex items-center justify-between gap-2">
-          <h3 className="text-sm font-medium text-muted-foreground">Attachments</h3>
+          <h3 className="text-sm font-medium text-muted-foreground">Anexos</h3>
           {attachmentUploadButton}
         </div>
 
@@ -2014,7 +2015,7 @@ export function IssueDetail() {
                     className="absolute inset-0 flex flex-col items-center justify-center gap-1.5 bg-black/60"
                     onClick={(e) => e.stopPropagation()}
                   >
-                    <p className="text-xs text-white font-medium">Delete?</p>
+                    <p className="text-xs text-white font-medium">Excluir?</p>
                     <div className="flex gap-1.5">
                       <button
                         type="button"
@@ -2026,7 +2027,7 @@ export function IssueDetail() {
                         }}
                         disabled={deleteAttachment.isPending}
                       >
-                        Yes
+                        Sim
                       </button>
                       <button
                         type="button"
@@ -2036,7 +2037,7 @@ export function IssueDetail() {
                           setConfirmDeleteId(null);
                         }}
                       >
-                        No
+                        Não
                       </button>
                     </div>
                   </div>
@@ -2048,7 +2049,7 @@ export function IssueDetail() {
                       e.stopPropagation();
                       setConfirmDeleteId(attachment.id);
                     }}
-                    title="Delete attachment"
+                    title="Excluir anexo"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>
@@ -2077,7 +2078,7 @@ export function IssueDetail() {
                     className="text-muted-foreground hover:text-destructive"
                     onClick={() => deleteAttachment.mutate(attachment.id)}
                     disabled={deleteAttachment.isPending}
-                    title="Delete attachment"
+                    title="Excluir anexo"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>
@@ -2115,7 +2116,7 @@ export function IssueDetail() {
           </TabsTrigger>
           <TabsTrigger value="activity" className="gap-1.5">
             <ActivityIcon className="h-3.5 w-3.5" />
-            Activity
+            Atividade
           </TabsTrigger>
           {issuePluginTabItems.map((item) => (
             <TabsTrigger key={item.value} value={item.value}>
@@ -2140,7 +2141,7 @@ export function IssueDetail() {
                       void fetchOlderComments();
                     }}
                   >
-                    {commentsLoadingOlder ? "Loading earlier comments..." : "Load earlier comments"}
+                    {commentsLoadingOlder ? "Carregando comentários anteriores..." : "Carregar comentários anteriores"}
                   </Button>
                 </div>
               ) : null}
@@ -2235,9 +2236,9 @@ export function IssueDetail() {
               )}
               {linkedRuns && linkedRuns.length > 0 && (
                 <div className="mb-3 px-3 py-2 rounded-lg border border-border">
-                  <div className="text-sm font-medium text-muted-foreground mb-1">Cost Summary</div>
+                  <div className="text-sm font-medium text-muted-foreground mb-1">Resumo de Custos</div>
                   {!issueCostSummary.hasCost && !issueCostSummary.hasTokens ? (
-                    <div className="text-xs text-muted-foreground">No cost data yet.</div>
+                    <div className="text-xs text-muted-foreground">Sem dados de custo ainda.</div>
                   ) : (
                     <div className="flex flex-wrap gap-3 text-xs text-muted-foreground tabular-nums">
                       {issueCostSummary.hasCost && (
@@ -2258,7 +2259,7 @@ export function IssueDetail() {
                 </div>
               )}
               {!activity || activity.length === 0 ? (
-                <p className="text-xs text-muted-foreground">No activity yet.</p>
+                <p className="text-xs text-muted-foreground">Nenhuma atividade ainda.</p>
               ) : (
                 <div className="space-y-1.5">
                   {activity.slice(0, 20).map((evt) => (
@@ -2294,7 +2295,7 @@ export function IssueDetail() {
       <Sheet open={mobilePropsOpen} onOpenChange={setMobilePropsOpen}>
         <SheetContent side="bottom" className="max-h-[85dvh] pb-[env(safe-area-inset-bottom)]">
           <SheetHeader>
-            <SheetTitle className="text-sm">Properties</SheetTitle>
+            <SheetTitle className="text-sm">Propriedades</SheetTitle>
           </SheetHeader>
           <ScrollArea className="flex-1 overflow-y-auto">
             <div className="px-4 pb-4">

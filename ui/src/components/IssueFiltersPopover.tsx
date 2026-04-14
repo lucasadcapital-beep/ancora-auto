@@ -36,6 +36,42 @@ type WorkspaceOption = {
   name: string;
 };
 
+const quickFilterPresetLabelPt: Record<string, string> = {
+  All: "Todos",
+  Active: "Ativas",
+  Backlog: "Backlog",
+  Done: "Concluídas",
+};
+
+const issueStatusLabelPt: Record<string, string> = {
+  in_progress: "Em andamento",
+  todo: "A fazer",
+  backlog: "Backlog",
+  in_review: "Em revisão",
+  blocked: "Bloqueada",
+  done: "Concluída",
+  cancelled: "Cancelada",
+};
+
+const issuePriorityLabelPt: Record<string, string> = {
+  critical: "Crítica",
+  high: "Alta",
+  medium: "Média",
+  low: "Baixa",
+};
+
+function quickFilterLabelPtBr(label: string): string {
+  return quickFilterPresetLabelPt[label] ?? label;
+}
+
+function issueStatusLabelPtBr(status: string): string {
+  return issueStatusLabelPt[status] ?? issueFilterLabel(status);
+}
+
+function issuePriorityLabelPtBr(priority: string): string {
+  return issuePriorityLabelPt[priority] ?? issueFilterLabel(priority);
+}
+
 export function IssueFiltersPopover({
   state,
   onChange,
@@ -64,9 +100,9 @@ export function IssueFiltersPopover({
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <Button variant={buttonVariant} size={iconOnly ? "icon" : "sm"} className={`text-xs ${iconOnly ? "relative h-8 w-8 shrink-0" : ""} ${activeFilterCount > 0 ? "text-blue-600 dark:text-blue-400" : ""}`} title={iconOnly ? (activeFilterCount > 0 ? `Filters: ${activeFilterCount}` : "Filter") : undefined}>
+        <Button variant={buttonVariant} size={iconOnly ? "icon" : "sm"} className={`text-xs ${iconOnly ? "relative h-8 w-8 shrink-0" : ""} ${activeFilterCount > 0 ? "text-blue-600 dark:text-blue-400" : ""}`} title={iconOnly ? (activeFilterCount > 0 ? `Filtros: ${activeFilterCount}` : "Filtro") : undefined}>
           <Filter className={iconOnly ? "h-3.5 w-3.5" : "h-3.5 w-3.5 sm:h-3 sm:w-3 sm:mr-1"} />
-          {!iconOnly && <span className="hidden sm:inline">{activeFilterCount > 0 ? `Filters: ${activeFilterCount}` : "Filter"}</span>}
+          {!iconOnly && <span className="hidden sm:inline">{activeFilterCount > 0 ? `Filtros: ${activeFilterCount}` : "Filtro"}</span>}
           {!iconOnly && activeFilterCount > 0 ? <span className="ml-0.5 text-[10px] font-medium sm:hidden">{activeFilterCount}</span> : null}
           {iconOnly && activeFilterCount > 0 ? <span className="absolute -right-1 -top-1 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-blue-600 text-[9px] font-bold text-white">{activeFilterCount}</span> : null}
           {!iconOnly && activeFilterCount > 0 ? (
@@ -83,20 +119,20 @@ export function IssueFiltersPopover({
       <PopoverContent align="end" className="w-[min(480px,calc(100vw-2rem))] p-0">
         <div className="space-y-3 p-3">
           <div className="flex items-center justify-between">
-            <span className="text-sm font-medium">Filters</span>
+            <span className="text-sm font-medium">Filtros</span>
             {activeFilterCount > 0 ? (
               <button
                 type="button"
                 className="text-xs text-muted-foreground hover:text-foreground"
                 onClick={() => onChange(defaultIssueFilterState)}
               >
-                Clear
+                Limpar tudo
               </button>
             ) : null}
           </div>
 
           <div className="space-y-1.5">
-            <span className="text-xs text-muted-foreground">Quick filters</span>
+            <span className="text-xs text-muted-foreground">Filtros rápidos</span>
             <div className="flex flex-wrap gap-1.5">
               {issueQuickFilterPresets.map((preset) => {
                 const isActive = issueFilterArraysEqual(state.statuses, preset.statuses);
@@ -111,7 +147,7 @@ export function IssueFiltersPopover({
                     }`}
                     onClick={() => onChange({ statuses: isActive ? [] : [...preset.statuses] })}
                   >
-                    {preset.label}
+                    {quickFilterLabelPtBr(preset.label)}
                   </button>
                 );
               })}
@@ -131,7 +167,7 @@ export function IssueFiltersPopover({
                       onCheckedChange={() => onChange({ statuses: toggleIssueFilterValue(state.statuses, status) })}
                     />
                     <StatusIcon status={status} />
-                    <span className="text-sm">{issueFilterLabel(status)}</span>
+                    <span className="text-sm">{issueStatusLabelPtBr(status)}</span>
                   </label>
                 ))}
               </div>
@@ -139,7 +175,7 @@ export function IssueFiltersPopover({
 
             <div className="space-y-3">
               <div className="space-y-1">
-                <span className="text-xs text-muted-foreground">Priority</span>
+                <span className="text-xs text-muted-foreground">Prioridade</span>
                 <div className="space-y-0.5">
                   {issuePriorityOrder.map((priority) => (
                     <label key={priority} className="flex cursor-pointer items-center gap-2 rounded-sm px-2 py-1 hover:bg-accent/50">
@@ -148,21 +184,21 @@ export function IssueFiltersPopover({
                         onCheckedChange={() => onChange({ priorities: toggleIssueFilterValue(state.priorities, priority) })}
                       />
                       <PriorityIcon priority={priority} />
-                      <span className="text-sm">{issueFilterLabel(priority)}</span>
+                      <span className="text-sm">{issuePriorityLabelPtBr(priority)}</span>
                     </label>
                   ))}
                 </div>
               </div>
 
               <div className="space-y-1">
-                <span className="text-xs text-muted-foreground">Assignee</span>
+                <span className="text-xs text-muted-foreground">Responsável</span>
                 <div className="max-h-32 space-y-0.5 overflow-y-auto">
                   <label className="flex cursor-pointer items-center gap-2 rounded-sm px-2 py-1 hover:bg-accent/50">
                     <Checkbox
                       checked={state.assignees.includes("__unassigned")}
                       onCheckedChange={() => onChange({ assignees: toggleIssueFilterValue(state.assignees, "__unassigned") })}
                     />
-                    <span className="text-sm">No assignee</span>
+                    <span className="text-sm">Não atribuído</span>
                   </label>
                   {currentUserId ? (
                     <label className="flex cursor-pointer items-center gap-2 rounded-sm px-2 py-1 hover:bg-accent/50">
@@ -171,7 +207,7 @@ export function IssueFiltersPopover({
                         onCheckedChange={() => onChange({ assignees: toggleIssueFilterValue(state.assignees, "__me") })}
                       />
                       <User className="h-3.5 w-3.5 text-muted-foreground" />
-                      <span className="text-sm">Me</span>
+                      <span className="text-sm">Minhas</span>
                     </label>
                   ) : null}
                   {(agents ?? []).map((agent) => (
@@ -188,7 +224,7 @@ export function IssueFiltersPopover({
 
               {labels && labels.length > 0 ? (
                 <div className="space-y-1">
-                  <span className="text-xs text-muted-foreground">Labels</span>
+                  <span className="text-xs text-muted-foreground">Rótulos</span>
                   <div className="max-h-32 space-y-0.5 overflow-y-auto">
                     {labels.map((label) => (
                       <label key={label.id} className="flex cursor-pointer items-center gap-2 rounded-sm px-2 py-1 hover:bg-accent/50">
@@ -206,7 +242,7 @@ export function IssueFiltersPopover({
 
               {projects && projects.length > 0 ? (
                 <div className="space-y-1">
-                  <span className="text-xs text-muted-foreground">Project</span>
+                  <span className="text-xs text-muted-foreground">Projeto</span>
                   <div className="max-h-32 space-y-0.5 overflow-y-auto">
                     {projects.map((project) => (
                       <label key={project.id} className="flex cursor-pointer items-center gap-2 rounded-sm px-2 py-1 hover:bg-accent/50">
@@ -241,13 +277,13 @@ export function IssueFiltersPopover({
 
               {enableRoutineVisibilityFilter ? (
                 <div className="space-y-1">
-                  <span className="text-xs text-muted-foreground">Visibility</span>
+                  <span className="text-xs text-muted-foreground">Visibilidade</span>
                   <label className="flex cursor-pointer items-center gap-2 rounded-sm px-2 py-1 hover:bg-accent/50">
                     <Checkbox
                       checked={state.showRoutineExecutions}
                       onCheckedChange={(checked) => onChange({ showRoutineExecutions: checked === true })}
                     />
-                    <span className="text-sm">Show routine runs</span>
+                    <span className="text-sm">Mostrar rotinas</span>
                   </label>
                 </div>
               ) : null}
